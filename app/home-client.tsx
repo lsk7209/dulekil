@@ -206,10 +206,10 @@ function Hero({ query, setQuery, goResults, doneCount, featured, total }: {
 /* ---- 섹션 헤더 ---- */
 function SecHead({ kicker, title, more }: { kicker: string; title: string; more?: { href: string; label: string } }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 18 }}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginBottom: 18 }}>
       <div>
         <div className="eyebrow" style={{ marginBottom: 6 }}>{kicker}</div>
-        <h2 className="h2" style={{ whiteSpace: 'nowrap' }}>{title}</h2>
+        <h2 className="h2">{title}</h2>
       </div>
       {more && <Link href={more.href} className="seemore">{more.label} <Icon name="chevron" size={15} /></Link>}
     </div>
