@@ -85,7 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             `}</Script>
           </>
         )}
-      <AffiliateFleetScript id="affiliate-os-fleet" src="https://multi-dashboard-one.vercel.app/fleet-widget.js" strategy="afterInteractive" />
+      <AffiliateFleetScript id="affiliate-os-fleet" src="https://dashboard.item79.com/fleet-widget.js" strategy="afterInteractive" />
       </body>
     </html>
   )
