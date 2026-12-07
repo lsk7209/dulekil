@@ -1,0 +1,24 @@
+name: Verified trail sources
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'app/mountains/**'
+      - 'scripts/verify-baegundae-source.test.mjs'
+      - '.github/workflows/trail-sources.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/verify-baegundae-source.test.mjs
+      - run: npm run test:content-safety-render
+      - run: npm run build

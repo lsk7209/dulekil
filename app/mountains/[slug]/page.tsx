@@ -225,6 +225,7 @@ export default async function MountainDetailPage({ params }: Props) {
             </section>
 
             <nav className="mountain-toc" aria-label={`${mountain.name} 상세 목차`}>
+              {mountain.name === '북한산' && <a href="#baegundae-official-route">백운대 공식 코스</a>}
               <a href="#mountain-info">산 정보</a>
               <a href="#mountain-fit">대상별 코스</a>
               <a href="#mountain-access">교통·들머리</a>
@@ -232,6 +233,20 @@ export default async function MountainDetailPage({ params }: Props) {
               <a href="#mountain-safety">안전</a>
               <a href="#mountain-faq">FAQ</a>
             </nav>
+
+            {mountain.name === '북한산' && (
+              <section id="baegundae-official-route" className="mountain-deep" aria-labelledby="baegundae-official-title">
+                <h2 id="baegundae-official-title" className="h2">백운대 코스: 들머리와 편도 기준</h2>
+                <p><strong>백운대탐방지원센터에서 정상까지 편도 1.9km, 약 1시간 30분</strong>입니다. 국립공원공단의 이 출발점 기준이며 우이동에서 들머리까지 이동하거나 하산하는 시간은 포함되지 않습니다.</p>
+                <p>백운대탐방지원센터 → 하루재 → 백운대피소 → 백운봉암문 → 백운대. 북한산성탐방지원센터에서 시작하면 다른 코스이므로 지도에서 출발점을 꼭 확인하세요.</p>
+                <p>정상 가까이 좁고 가파른 바윗길이 있습니다. 통제 여부는 바뀔 수 있으므로 출발 직전에 해당 구간과 입산 가능 시간을 확인하세요.</p>
+                <div className="mountain-source-links" aria-label="국립공원공단 백운대 코스 확인">
+                  <a href="https://main.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=121500&amp;vcursId=121500V008">국립공원공단 백운대 코스 상세</a>
+                  <a href="https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&amp;parkId=121500">북한산 탐방로 통제정보</a>
+                  <a href="https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?menuNo=7020092&amp;parkId=121500">북한산 코스별 입산시간 확인</a>
+                </div>
+              </section>
+            )}
 
             <section id="mountain-info" className="mountain-deep">
               <div className="eyebrow" style={{ marginBottom: 8 }}>산 정보 깊이 보기</div>
