@@ -17,8 +17,8 @@ const CAT_COPY: Record<Post['cat'], {
     cta: '비슷한 난이도의 코스를 함께 비교하면 오늘 갈 산을 더 빨리 좁힐 수 있습니다.',
     primaryHref: '/blog',
     primaryLabel: '관련 코스 더 보기',
-    secondaryHref: '/list/beginner',
-    secondaryLabel: '초보 명산 목록',
+    secondaryHref: '/guide/beginner-100',
+    secondaryLabel: '초보 입문 가이드',
   },
   '가이드': {
     label: '실행 가이드',
@@ -67,8 +67,8 @@ const CAT_COPY: Record<Post['cat'], {
     cta: '다른 후기와 코스 글을 함께 보면 본인 일정에 맞는 선택이 쉬워집니다.',
     primaryHref: '/blog',
     primaryLabel: '후기 더 보기',
-    secondaryHref: '/list/transit-accessible',
-    secondaryLabel: '대중교통 명산',
+    secondaryHref: '/guide/transit-mountains',
+    secondaryLabel: '대중교통 명산 가이드',
   },
 }
 

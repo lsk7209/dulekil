@@ -8,7 +8,7 @@ import { ridgeCover } from '@/lib/motif'
 
 export const revalidate = 3600
 
-interface Props { params: { badge: string } }
+interface Props { params: Promise<{ badge: string }> }
 
 function getAllBadges(): string[] {
   const freq: Record<string, number> = {}
@@ -20,7 +20,8 @@ export async function generateStaticParams() {
   return getAllBadges().map(b => ({ badge: b }))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const badge = decodeURIComponent(params.badge)
   const now = new Date()
   const hasPublishedPosts = POSTS.some(p =>
@@ -50,7 +51,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function TagPage({ params }: Props) {
+export default async function TagPage(props: Props) {
+  const params = await props.params
   const badge = decodeURIComponent(params.badge)
   const now = new Date()
   const posts = POSTS.filter(p =>
@@ -166,8 +168,8 @@ export default function TagPage({ params }: Props) {
           <h2 className="h3" style={{ marginBottom: 14, color: 'var(--forest)' }}>관련 글 보기</h2>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Link href="/blog" className="btn btn--outline btn--sm">전체 블로그</Link>
-            <Link href="/list/beginner" className="btn btn--outline btn--sm">초보자 명산</Link>
-            <Link href="/list/transit-accessible" className="btn btn--outline btn--sm">대중교통 명산</Link>
+            <Link href="/guide/beginner-100" className="btn btn--outline btn--sm">초보 입문 가이드</Link>
+            <Link href="/guide/transit-mountains" className="btn btn--outline btn--sm">대중교통 명산 가이드</Link>
             <Link href="/mountains" className="btn btn--outline btn--sm">100대 명산 목록</Link>
           </div>
         </section>

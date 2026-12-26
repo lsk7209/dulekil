@@ -1,3 +1,4 @@
+import { distanceText } from '@/lib/display-labels'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -11,19 +12,22 @@ import { DIFF_META } from '@/lib/mountains-static'
 
 export const revalidate = 86400
 
-interface Props { params: { slug: string } }
+interface Props { params: Promise<{ slug: string }> }
 
 export async function generateStaticParams() {
   return FILLERS.map(f => ({ slug: f.slug }))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const filler = getFillerBySlug(params.slug)
   if (!filler) return {}
+  const { mountains } = await getMountainsForHubSnapshot()
   const ogUrl = `/og?title=${encodeURIComponent(filler.title)}&type=mountain&sub=100대+명산+모음`
   return {
     title: filler.title,
     description: filler.description,
+    ...(mountains.some(filler.filter) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title: filler.title,
       description: filler.description,
@@ -36,7 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function FillerPage({ params }: Props) {
+export default async function FillerPage(props: Props) {
+  const params = await props.params
   const filler = getFillerBySlug(params.slug)
   if (!filler) notFound()
 
@@ -74,11 +79,11 @@ export default async function FillerPage({ params }: Props) {
   }
 
   // 관련 filler 목록 (자신 제외, 최대 5개)
-  const related = FILLERS.filter(f => f.slug !== params.slug).slice(0, 5)
+  const related = FILLERS.filter(f => f.slug !== params.slug && all.some(f.filter)).slice(0, 5)
 
   return (
     <>
-      {canPublishDatabaseDerivedData(mountainSnapshot.state) && (
+      {mountains.length > 0 && canPublishDatabaseDerivedData(mountainSnapshot.state) && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -99,14 +104,18 @@ export default async function FillerPage({ params }: Props) {
         {/* ── 헤더 ── */}
         <header className="filler-header">
           <h1>{filler.h1}</h1>
-          <p className="filler-intro">{filler.intro}</p>
+          <p className="filler-intro">
+            {mountains.length > 0 ? filler.intro : '지금은 이 조건에 맞는다고 확인된 자료가 없어 목록을 비워 두었습니다. 전체 명산 목록과 가이드를 먼저 살펴보세요.'}
+          </p>
           <span className="filler-count">{mountains.length}개 산</span>
         </header>
 
         {/* ── 산 목록 ── */}
         <section className="filler-list" aria-label="명산 목록">
           {mountains.length === 0 ? (
-            <p className="filler-empty">해당하는 산이 없습니다.</p>
+            <p className="filler-empty">
+              <Link href="/mountains">전체 명산 목록</Link> · <Link href="/guide/beginner-100">초보 입문 가이드</Link> · <Link href="/guide/transit-mountains">대중교통 가이드</Link>
+            </p>
           ) : (
             <ol className="filler-mountain-list">
               {mountains.map((m, i) => {
@@ -127,7 +136,7 @@ export default async function FillerPage({ params }: Props) {
                         {m.transit && <span className="chip chip--transit">대중교통</span>}
                         {m.gpx && <span className="chip chip--gpx">GPX</span>}
                       </div>
-                      <span className="filler-mountain-dist">{m.routeMetricSource === 'static' ? '참고 거리' : '등록 최단 거리'} {m.dist === null ? '자료 없음' : `${m.dist}km`} · {m.routeMetricSource === 'static' ? '참고 시간' : '상행 최대 시간'} {m.time}</span>
+                      <span className="filler-mountain-dist">{m.routeMetricSource === 'static' ? '참고 거리' : '등록 최단 거리'} {m.dist === null ? '자료 없음' : distanceText(m.dist)} · {m.routeMetricSource === 'static' ? '참고 시간' : '상행 최대 시간'} {m.time}</span>
                     </Link>
                   </li>
                 )

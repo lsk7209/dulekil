@@ -222,7 +222,7 @@ export function BlogClient({ posts }: { posts: Post[] }) {
           <h2 className="h2" style={{ color: 'var(--forest)', whiteSpace: 'nowrap' }}>
             {q ? `"${q}" 검색 결과` : badge ? `#${badge}` : cat === '전체' ? '최신 글' : CATS[cat as CatKey].label + ' 글'}
           </h2>
-          <span className="cap" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{filtered.length}편</span>
+          <span className="cap" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{filtered.length + (showFeatured ? 1 : 0)}편</span>
         </div>
         {filtered.length === 0 ? (
           <div style={{ textAlign:'center', padding:'48px 0', color:'var(--ink-faint)' }}>
@@ -240,7 +240,7 @@ export function BlogClient({ posts }: { posts: Post[] }) {
                   onClick={() => setVisibleCount(count => count + 60)}
                   type="button"
                 >
-                  더 보기 <span className="tnum">{visiblePosts.length}/{filtered.length}</span>
+                  더 보기 <span className="tnum">{visiblePosts.length + (showFeatured ? 1 : 0)}/{filtered.length + (showFeatured ? 1 : 0)}</span>
                 </button>
               </div>
             )}

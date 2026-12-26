@@ -7,7 +7,7 @@ import { CATS, POSTS, getPostPath, type CatKey } from '@/lib/posts'
 
 const BASE = 'https://dullegilgogo.kr'
 
-interface Props { params: { cat: string } }
+interface Props { params: Promise<{ cat: string }> }
 
 function isCatKey(value: string): value is CatKey {
   return value in CATS
@@ -17,7 +17,8 @@ export function generateStaticParams() {
   return Object.keys(CATS).map(cat => ({ cat }))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const cat = decodeURIComponent(params.cat)
   if (!isCatKey(cat)) return {}
   const label = CATS[cat].label
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function BlogCategoryPage({ params }: Props) {
+export default async function BlogCategoryPage(props: Props) {
+  const params = await props.params
   const cat = decodeURIComponent(params.cat)
   if (!isCatKey(cat)) notFound()
 

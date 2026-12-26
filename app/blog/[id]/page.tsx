@@ -11,7 +11,7 @@ import { ShareButton } from '@/components/share-button'
 import { sanitizeUnreviewedArticleHtml } from '@/lib/content-safety'
 import { sanitizeBlockedPublicSafetyHtml } from '@/lib/quality-gate'
 
-interface Props { params: { id: string } }
+interface Props { params: Promise<{ id: string }> }
 
 const EXTERNAL_REFS: Record<string, { label: string; url: string }[]> = {
   '코스추천': [
@@ -53,7 +53,8 @@ export function generateStaticParams() {
     .map(p => ({ id: getPostSlug(p) }))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const post = findPostBySlugOrId(params.id)
   if (!post) return {}
   const ogUrl = `/og?title=${encodeURIComponent(post.title)}&type=blog&sub=${encodeURIComponent(post.cat)}`
@@ -118,7 +119,8 @@ function addHeadingIds(html: string) {
   return { html: htmlWithIds, headings }
 }
 
-export default function BlogDetailPage({ params }: Props) {
+export default async function BlogDetailPage(props: Props) {
+  const params = await props.params
   const post = findPostBySlugOrId(params.id)
   if (!post) notFound()
   if (post.publishAt && new Date(post.publishAt) > new Date()) notFound()
