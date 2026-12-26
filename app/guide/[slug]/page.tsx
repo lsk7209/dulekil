@@ -172,7 +172,8 @@ export function generateStaticParams() {
   return Object.keys(GUIDES).map(slug => ({ slug }))
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params
   const guide = GUIDES[params.slug]
   if (!guide) return {}
   const ogUrl = `/og?title=${encodeURIComponent(guide.title)}&type=blog&sub=등산 가이드`
@@ -191,7 +192,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 }
 
-export default function GuidePage({ params }: { params: { slug: string } }) {
+export default async function GuidePage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   const guide = GUIDES[params.slug]
   if (!guide) notFound()
 

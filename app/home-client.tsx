@@ -9,7 +9,8 @@ import { ridgeCover, contour } from '@/lib/motif'
 import { DIFF_META, SEASON_ICON } from '@/lib/mountains-static'
 import type { HubMountain } from '@/lib/db/queries'
 import { CATS, getPostPath, type Post } from '@/lib/posts'
-import { FILLERS } from '@/lib/fillers-static'
+import { hasFillerResults } from '@/lib/fillers-static'
+import { distanceText } from '@/lib/display-labels'
 import { readCompletionNames, writeCompletionNames } from '@/lib/completion-storage'
 
 function useDone() {
@@ -97,7 +98,7 @@ function MountainCard({ m, done, onToggle, compact }: {
         </div>
         <div className="statbar" style={{ border: '1px solid var(--line-soft)', borderRadius: 'var(--r)', marginTop: 'auto' }}>
           <div className="stat"><div className="stat__k">고도</div><div className="stat__v tnum">{m.elev.toLocaleString()}<span className="stat__u">m</span></div></div>
-          <div className="stat"><div className="stat__k">{m.routeMetricSource === 'static' ? '참고 거리' : '등록 최단 거리'}</div><div className="stat__v tnum">{m.dist === null ? '자료 없음' : <>{m.dist}<span className="stat__u">km</span></>}</div></div>
+          <div className="stat"><div className="stat__k">{m.routeMetricSource === 'static' ? '참고 거리' : '등록 최단 거리'}</div><div className="stat__v tnum">{m.dist === null ? '자료 없음' : distanceText(m.dist)}</div></div>
           <div className="stat"><div className="stat__k">{m.routeMetricSource === 'static' ? '참고 시간' : '상행 최대 시간'}</div><div className="stat__v tnum">{m.time}</div></div>
         </div>
         <p className="cap">{m.routeMetricSource === 'static' ? 'DB 연결 없이 표시한 참고 자료입니다.' : '서로 다른 등록 구간의 집계입니다.'} 전체 산행 거리·왕복 시간은 상세 코스와 공식 안내에서 확인하세요.</p>
@@ -230,6 +231,14 @@ const FILTERS: FilterEntry[] = [
   { type: 't', label: '대중교통', val: '1', icon: 'bus' },
 ]
 
+function matchesFilter(m: HubMountain, key: string): boolean {
+  const [t, v] = key.split(':')
+  if (t === 'g') return m.group === v
+  if (t === 'd') return m.diff === v || (v === '상' && m.diff === '매우상')
+  if (t === 's') return m.seasons.includes(v)
+  return m.transit
+}
+
 /* ---- 탐색 섹션 ---- */
 function Explore({ mountains, query, active, setActive, done, toggle }: {
   mountains: HubMountain[]; query: string; active: Set<string>
@@ -247,14 +256,7 @@ function Explore({ mountains, query, active, setActive, done, toggle }: {
     const q = query.trim()
     return mountains.filter(m => {
       if (q && !(m.name.includes(q) || m.region.includes(q))) return false
-      for (const key of active) {
-        const [t, v] = key.split(':')
-        if (t === 'g' && m.group !== v) return false
-        if (t === 'd' && m.diff !== v && !(v === '상' && m.diff === '매우상')) return false
-        if (t === 's' && !m.seasons.includes(v)) return false
-        if (t === 't' && !m.transit) return false
-      }
-      return true
+      return Array.from(active).every(key => matchesFilter(m, key))
     })
   }, [mountains, query, active])
 
@@ -262,7 +264,7 @@ function Explore({ mountains, query, active, setActive, done, toggle }: {
     <section id="explore" className="wrap" style={{ paddingTop: 40, paddingBottom: 8 }}>
       <SecHead kicker="빠른 진입" title="이렇게 찾아보세요" more={{ href: '/mountains', label: `허브 전체 (${mountains.length}개)` }} />
       <div className="chiprow" style={{ marginBottom: 22, flexWrap: 'wrap' }}>
-        {FILTERS.map(f => {
+        {FILTERS.filter(f => mountains.some(m => matchesFilter(m, `${f.type}:${f.val}`))).map(f => {
           const key = `${f.type}:${f.val}`
           const on = active.has(key)
           return (
@@ -438,12 +440,12 @@ const FILLER_SHOWCASE = [
   { slug: 'yeongnam',          label: '영남 명산',    icon: 'map'    as const },
 ]
 
-function FillerSection() {
+function FillerSection({ mountains }: { mountains: HubMountain[] }) {
   return (
     <section className="wrap" style={{ paddingTop: 44, paddingBottom: 8 }}>
       <SecHead kicker="주제별 모음" title="어떤 산을 찾고 계신가요?" more={{ href: '/mountains', label: '전체 명산' }} />
       <div className="filler-home-grid">
-        {FILLER_SHOWCASE.map(f => (
+        {FILLER_SHOWCASE.filter(f => hasFillerResults(f.slug, mountains)).map(f => (
           <Link key={f.slug} href={`/list/${f.slug}`} className="card card--hover filler-home-card">
             <Icon name={f.icon} size={20} stroke={1.8} />
             <span>{f.label}</span>
@@ -527,7 +529,7 @@ export function HomeClient({ mountains, latestPosts, postCount }: { mountains: H
       )}
 
       <LatestPosts posts={latestPosts} />
-      <FillerSection />
+      <FillerSection mountains={mountains} />
       <Guides />
       <SafetyBlock />
     </main>

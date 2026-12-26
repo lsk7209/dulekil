@@ -185,7 +185,7 @@ export async function getMountainsForHubSnapshot(): Promise<HubMountainSnapshot>
       sun:         elev >= 1500,
       pal:         m.pal ?? 'forest',
       slug:        m.slug ?? m.name,
-      description: m.description,
+      description: m.description?.replace('적합하며사계절', '적합하며 사계절') ?? null,
       seasons,
       tags:        [
         elev >= 1500 ? '고산' : '',

@@ -1,3 +1,4 @@
+import { distanceText, regionLabel } from '@/lib/display-labels'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -33,7 +34,7 @@ import {
 
 export const revalidate = 86400
 
-interface Props { params: { slug: string } }
+interface Props { params: Promise<{ slug: string }> }
 const getMountainDetail = cache(getMountainDetailSnapshot)
 
 export async function generateStaticParams() {
@@ -41,7 +42,8 @@ export async function generateStaticParams() {
   return snapshot.mountains.map(r => ({ slug: r.slug || r.name }))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const name = decodeURIComponent(params.slug)
   const { mountain: m, courses } = await getMountainDetail(name)
   if (!m) return {}
@@ -84,7 +86,8 @@ function RidgeCoverImg({ name, pal, height }: { name: string; pal: string; heigh
   )
 }
 
-export default async function MountainDetailPage({ params }: Props) {
+export default async function MountainDetailPage(props: Props) {
+  const params = await props.params
   const name    = decodeURIComponent(params.slug)
   const mountainSnapshot = await getMountainDetail(name)
   const mountain = mountainSnapshot.mountain
@@ -108,6 +111,7 @@ export default async function MountainDetailPage({ params }: Props) {
   const seasonNotes   = buildSeasonNotes(mountain)
   const safetyChecks  = buildSafetyChecks(courses)
   const fallbackRisks = buildFallbackRisks(mountain, courses)
+  const riskNotes     = Array.from(new Set([...safetyChecks.risks, ...fallbackRisks]))
 
   const hasTransit = courseStats.hasTransit
   const hasGpx     = courses.some(course => canOfferGpx(course))
@@ -168,7 +172,7 @@ export default async function MountainDetailPage({ params }: Props) {
                 {mountain.name}
               </h1>
               <p style={{ margin: '6px 0 0', color: 'rgba(255,255,255,.8)', fontSize: 16 }}>
-                {mountain.region}{mountain.sigun ? ` ${mountain.sigun}` : ''}{mountain.elev != null ? ` · 해발 ${mountain.elev.toLocaleString()}m` : ' · 고도 자료 확인 중'}
+                {regionLabel(mountain.region, mountain.sigun)}{mountain.elev != null ? ` · 해발 ${mountain.elev.toLocaleString()}m` : ' · 고도 자료 확인 중'}
               </p>
             </div>
           </div>
@@ -185,7 +189,7 @@ export default async function MountainDetailPage({ params }: Props) {
               {minDist !== null && (
                 <div className="stat">
                   <div className="stat__k">등록 구간 최단</div>
-                  <div className="stat__v tnum">{minDist.toFixed(1)}<span className="stat__u">km</span></div>
+                  <div className="stat__v tnum">{distanceText(minDist)}</div>
                 </div>
               )}
               {maxDur !== null && maxDur > 0 && (
@@ -210,7 +214,7 @@ export default async function MountainDetailPage({ params }: Props) {
                   {summary[0]}
                 </p>
                 <ul>
-                  {summary.map(item => <li key={item}>{item}</li>)}
+                  {summary.slice(1).map(item => <li key={item}>{item}</li>)}
                 </ul>
               </div>
               <div className="mountain-factbox">
@@ -314,11 +318,11 @@ export default async function MountainDetailPage({ params }: Props) {
               <ul>
                 {safetyChecks.checks.map(check => <li key={check}>{check}</li>)}
               </ul>
-              {[...safetyChecks.risks, ...fallbackRisks].length > 0 && (
+              {riskNotes.length > 0 && (
                 <div className="mountain-risk-note">
                   <strong>코스 데이터에 표시된 주의 구간</strong>
                   <ul>
-                    {[...safetyChecks.risks, ...fallbackRisks].map(risk => <li key={risk}>{risk}</li>)}
+                    {riskNotes.map(risk => <li key={risk}>{risk}</li>)}
                   </ul>
                 </div>
               )}
@@ -405,7 +409,7 @@ export default async function MountainDetailPage({ params }: Props) {
                           </span>
                         )}
                         {c.distance != null && c.distance > 0 && (
-                          <span className="tag">{c.distance.toFixed(1)}km</span>
+                          <span className="tag">{distanceText(c.distance)}</span>
                         )}
                         {c.duration_up != null && c.duration_up > 0 && (
                           <span className="tag"><Icon name="clock" size={12} stroke={1.8} />{minutesToHM(c.duration_up)}</span>

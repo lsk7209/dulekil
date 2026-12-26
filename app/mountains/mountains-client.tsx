@@ -1,4 +1,5 @@
 'use client'
+import { distanceText, regionLabel } from '@/lib/display-labels'
 import { compareHubDistance } from '@/lib/hub-route-metrics'
 
 declare const window: Window & { gtag?: (...args: unknown[]) => void }
@@ -133,7 +134,7 @@ export function MountainsClient({ mountains }: Props) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <div className="chiprow" style={{ flexWrap: 'wrap' }}>
-            {DIFFS.map(d => (
+            {DIFFS.filter(d => d === '전체' || mountains.some(m => m.diff === d)).map(d => (
               <button key={d} className={'chip' + (diff === d ? ' is-on' : '')} aria-pressed={diff === d} onClick={() => {
                 setDiff(d)
                 window.gtag?.('event', 'filter_apply', { filter_type: 'difficulty', filter_value: d })
@@ -142,18 +143,20 @@ export function MountainsClient({ mountains }: Props) {
                 {d === '전체' ? '전체 난이도' : `난이도 ${d}`}
               </button>
             ))}
-            <button
-              className={'chip' + (transit ? ' is-on' : '')}
-              aria-pressed={transit}
-              onClick={() => {
-                const next = !transit
-                setTransit(next)
-                window.gtag?.('event', 'filter_apply', { filter_type: 'transit', filter_value: String(next) })
-              }}
-              style={{ minHeight: 38, fontSize: 14, padding: '8px 14px' }}
-            >
-              <Icon name="bus" size={14} stroke={1.9} />대중교통
-            </button>
+            {mountains.some(m => m.transit) && (
+              <button
+                className={'chip' + (transit ? ' is-on' : '')}
+                aria-pressed={transit}
+                onClick={() => {
+                  const next = !transit
+                  setTransit(next)
+                  window.gtag?.('event', 'filter_apply', { filter_type: 'transit', filter_value: String(next) })
+                }}
+                style={{ minHeight: 38, fontSize: 14, padding: '8px 14px' }}
+              >
+                <Icon name="bus" size={14} stroke={1.9} />대중교통
+              </button>
+            )}
           </div>
           <select
             value={sort}
@@ -228,7 +231,7 @@ function HubCard({ m, done, onToggle }: { m: HubMountain; done: boolean; onToggl
             <span className="cap" style={{ fontWeight: 600 }}>{m.peak !== m.name ? m.peak : ''}</span>
           </div>
           <p className="cap" style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3 }}>
-            <Icon name="pin" size={13} stroke={1.8} />{m.region}{m.sigun ? ` ${m.sigun}` : ''}
+            <Icon name="pin" size={13} stroke={1.8} />{regionLabel(m.region, m.sigun)}
           </p>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -242,7 +245,7 @@ function HubCard({ m, done, onToggle }: { m: HubMountain; done: boolean; onToggl
         </div>
         <div className="statbar" style={{ border: '1px solid var(--line-soft)', borderRadius: 'var(--r)', marginTop: 'auto' }}>
           <div className="stat"><div className="stat__k">고도</div><div className="stat__v tnum">{m.elev.toLocaleString()}<span className="stat__u">m</span></div></div>
-          <div className="stat"><div className="stat__k">{m.routeMetricSource === 'static' ? '참고 거리' : '등록 최단 거리'}</div><div className="stat__v tnum">{m.dist === null ? '자료 없음' : <>{m.dist}<span className="stat__u">km</span></>}</div></div>
+          <div className="stat"><div className="stat__k">{m.routeMetricSource === 'static' ? '참고 거리' : '등록 최단 거리'}</div><div className="stat__v tnum">{m.dist === null ? '자료 없음' : distanceText(m.dist)}</div></div>
           <div className="stat"><div className="stat__k">{m.routeMetricSource === 'static' ? '참고 시간' : '상행 최대 시간'}</div><div className="stat__v tnum">{m.time}</div></div>
         </div>
         <p className="cap">{m.routeMetricSource === 'static' ? 'DB 연결 없이 표시한 참고 자료입니다.' : '서로 다른 등록 구간의 집계입니다.'} 전체 산행 거리·왕복 시간은 상세 코스와 공식 안내에서 확인하세요.</p>

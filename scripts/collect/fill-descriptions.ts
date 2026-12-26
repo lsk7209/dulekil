@@ -37,7 +37,7 @@ function regionChar(region: string | null): string {
 function diffLabel(diff: string | null): string {
   if (diff === '하') return '완만한 경사로 초보자도 오르기 좋으며'
   if (diff === '상') return '가파른 구간이 많아 체력 안배가 필요하며'
-  return '적당한 난이도로 일반 등산객에게 적합하며'
+  return '적당한 난이도로 일반 등산객에게 적합하며 '
 }
 
 function buildDescription(

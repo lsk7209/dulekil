@@ -1,3 +1,4 @@
+import { distanceText, regionLabel } from './display-labels'
 import type { Course, Mountain } from './db/schema'
 
 export type MountainDifficulty = '하' | '중' | '상' | '매우상'
@@ -294,7 +295,7 @@ export function formatDuration(min: number | null | undefined) {
 }
 
 export function formatDistance(km: number | null | undefined) {
-  return km && km > 0 ? `${km.toFixed(1)}km` : '정보 없음'
+  return km && km > 0 ? distanceText(km) : '정보 없음'
 }
 
 function shortName(course: Course) {
@@ -513,7 +514,7 @@ export function buildMountainQuickFacts(mountain: Mountain, courses: Course[]): 
 
 export function buildMountainMetaDescription(mountain: Mountain, courses: Course[]) {
   const stats = getCourseStats(courses)
-  const region = [mountain.region, mountain.sigun].filter(Boolean).join(' ')
+  const region = regionLabel(mountain.region, mountain.sigun)
   const elevation = mountain.elev ? `${mountain.elev.toLocaleString()}m` : '고도 확인 필요'
   const courseText = courses.length > 0
     ? '원천에 등록된 등산로 구간값을 전체 정상 코스와 구분해 제공'
@@ -602,7 +603,7 @@ export function buildMountainFaqs(mountain: Mountain, courses: Course[]): Mounta
 
 export function buildMountainDeepInfo(mountain: Mountain, courses: Course[]): MountainDeepInfo {
   const stats = getCourseStats(courses)
-  const region = [mountain.region, mountain.sigun].filter(Boolean).join(' ')
+  const region = regionLabel(mountain.region, mountain.sigun)
   const elevation = mountain.elev ? `${mountain.elev.toLocaleString()}m` : '고도 정보 미확인'
   const identity = MOUNTAIN_IDENTITY_NOTES[mountain.name] ?? mountainRegionCharacter(mountain)
   const shortest = stats.shortest
@@ -635,7 +636,7 @@ export function buildMountainDeepInfo(mountain: Mountain, courses: Course[]): Mo
         title: '코스 선택 기준',
         tone: 'clay',
         body: courses.length > 0
-          ? `${mountain.name}에는 현재 ${courses.length}개 코스 데이터가 있으며, ${courseRangeText(courses)}. ${shortest ? `처음이라면 ${shortName(shortest)}처럼 짧은 코스를 기준으로 보고,` : '처음이라면 짧은 원점회귀를 기준으로 보고,'} ${hardest ? `${shortName(hardest)}처럼 난이도 ${normalizeDifficulty(hardest.diff_norm)}로 잡힌 코스는 날씨가 나쁘면 한 단계 더 어렵게 판단하세요.` : '난이도 수치가 부족한 코스는 현장 경사와 하산 시간을 더 보수적으로 잡으세요.'} ${diffPlanning}`
+          ? `${mountain.name}에는 현재 ${courses.length}개 코스 데이터가 있으며, ${courseRangeText(courses)}. ${shortest ? `처음이라면 ${shortName(shortest)}처럼 짧은 코스를 기준으로 보고,` : '처음이라면 짧은 원점회귀를 기준으로 보고,'} ${hardest && hardest !== shortest ? `${shortName(hardest)}처럼 난이도 ${normalizeDifficulty(hardest.diff_norm)}로 잡힌 코스는 날씨가 나쁘면 한 단계 더 어렵게 판단하세요.` : '난이도 수치가 부족한 코스는 현장 경사와 하산 시간을 더 보수적으로 잡으세요.'} ${diffPlanning}`
           : `${mountain.name}은 현재 공개 코스 수치가 부족한 산입니다. 정상 완등을 먼저 정하기보다 공식 안내소, 산림청·국립공원·지자체 공지, 현장 이정표를 확인한 뒤 짧은 왕복 동선부터 잡는 편이 안전합니다. 코스명이 비슷해도 실제 들머리와 주차 위치가 다를 수 있으므로 지도 앱 목적지와 현장 탐방로 입구를 따로 확인하세요.`,
       },
       {
@@ -662,7 +663,7 @@ export function buildMountainSummary(mountain: Mountain, courses: Course[]) {
 
   const stats = getCourseStats(courses)
   const diff = normalizeDifficulty(stats.shortest?.diff_norm ?? stats.hardest?.diff_norm)
-  const region = [mountain.region, mountain.sigun].filter(Boolean).join(' ')
+  const region = regionLabel(mountain.region, mountain.sigun)
   const elevation = mountain.elev ? `${mountain.elev.toLocaleString()}m` : '고도 정보 미확인'
 
   return [

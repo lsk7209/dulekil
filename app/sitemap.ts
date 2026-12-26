@@ -55,9 +55,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // DB에서 100대 명산 목록 가져오기
   let mountainPages: MetadataRoute.Sitemap = []
+  let fillers = FILLERS
   try {
     const { getMountainsForHubSnapshot } = await import('@/lib/db/queries')
     const snapshot = await getMountainsForHubSnapshot()
+    // 결과가 없는 목록 페이지(noindex)는 사이트맵에서 뺀다.
+    fillers = FILLERS.filter(f => snapshot.mountains.some(f.filter))
     if (canPublishDatabaseDerivedData(snapshot.state)) {
       mountainPages = snapshot.mountains.map(m => ({
         url:             `${BASE}/mountains/${encodeURIComponent(m.name)}`,
@@ -81,7 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority:        0.7,
   }))
 
-  const fillerPages: MetadataRoute.Sitemap = FILLERS.map(f => ({
+  const fillerPages: MetadataRoute.Sitemap = fillers.map(f => ({
     url:             `${BASE}/list/${f.slug}`,
     changeFrequency: 'monthly' as const,
     priority:        0.75,

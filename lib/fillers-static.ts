@@ -190,6 +190,11 @@ export const FILLERS: FillerDef[] = [
   },
 ]
 
+export function hasFillerResults(slug: string, mountains: HubMountain[]): boolean {
+  const filler = getFillerBySlug(slug)
+  return filler ? mountains.some(filler.filter) : false
+}
+
 export function getFillerBySlug(slug: string): FillerDef | undefined {
   return FILLERS.find(f => f.slug === slug)
 }
